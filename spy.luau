@@ -85,20 +85,22 @@ local function hookRemotes()
     hooked = true
 
     if hookmetamethod then
-        -- hookmetamethod returns the original function
         local original
         original = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
             local method = getnamecallmethod()
-            local args   = {...}
-            if method == "FireServer" and self:IsA("RemoteEvent") then
-                addLog("FireServer", self, args)
-            elseif method == "InvokeServer" and self:IsA("RemoteFunction") then
-                addLog("InvokeServer", self, args)
-            elseif method == "FireAllClients" and self:IsA("RemoteEvent") then
-                addLog("FireAllClients", self, args)
-            elseif method == "FireClient" and self:IsA("RemoteEvent") then
-                addLog("FireClient", self, args)
-            end
+            -- pcall supaya error spy tidak memblokir aksi game
+            pcall(function()
+                local args = {...}
+                if method == "FireServer" and self:IsA("RemoteEvent") then
+                    addLog("FireServer", self, args)
+                elseif method == "InvokeServer" and self:IsA("RemoteFunction") then
+                    addLog("InvokeServer", self, args)
+                elseif method == "FireAllClients" and self:IsA("RemoteEvent") then
+                    addLog("FireAllClients", self, args)
+                elseif method == "FireClient" and self:IsA("RemoteEvent") then
+                    addLog("FireClient", self, args)
+                end
+            end)
             return original(self, ...)
         end))
 
@@ -108,12 +110,14 @@ local function hookRemotes()
         setreadonly(mt, false)
         mt.__namecall = newcclosure(function(self, ...)
             local method = getnamecallmethod()
-            local args   = {...}
-            if method == "FireServer" and pcall(self.IsA, self, "RemoteEvent") then
-                addLog("FireServer", self, args)
-            elseif method == "InvokeServer" and pcall(self.IsA, self, "RemoteFunction") then
-                addLog("InvokeServer", self, args)
-            end
+            pcall(function()
+                local args = {...}
+                if method == "FireServer" and self:IsA("RemoteEvent") then
+                    addLog("FireServer", self, args)
+                elseif method == "InvokeServer" and self:IsA("RemoteFunction") then
+                    addLog("InvokeServer", self, args)
+                end
+            end)
             return old(self, ...)
         end)
         setreadonly(mt, true)
