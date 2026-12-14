@@ -38,7 +38,6 @@ local function serialize(v, depth)
         local parts = {}
         for k, val in pairs(v) do
             table.insert(parts, tostring(k) .. "=" .. serialize(val, depth + 1))
-            if #parts >= 6 then table.insert(parts, "...") break end
         end
         return "{" .. table.concat(parts, ", ") .. "}"
     end
