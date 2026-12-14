@@ -1,15 +1,31 @@
 -- Remote Spy by LS Hub
 -- Requires executor with hookmetamethod / getrawmetatable + setreadonly + newcclosure
 
+-- Notifikasi native Roblox (muncul tanpa WindUI)
+local function rbxNotif(title, text)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title    = title,
+            Text     = text,
+            Duration = 5,
+        })
+    end)
+end
+
+rbxNotif("LS Spy", "Loading WindUI...")
+
 local WindUI
 do
     local ok, result = pcall(function()
-        return require("./src/Init")
+        local src = game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua")
+        return loadstring(src)()
     end)
-    if ok then
+    if ok and result then
         WindUI = result
+        rbxNotif("LS Spy", "WindUI loaded!")
     else
-        WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
+        rbxNotif("LS Spy", "WindUI GAGAL: " .. tostring(result))
+        error("[LS Spy] WindUI gagal load: " .. tostring(result))
     end
 end
 
