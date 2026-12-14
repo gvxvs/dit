@@ -299,6 +299,63 @@ TabSpy:Button({
     end,
 })
 
+TabSpy:Divider()
+
+TabSpy:Button({
+    Title    = "Save ke JSON",
+    Icon     = "save",
+    Callback = function()
+        local hs = game:GetService("HttpService")
+        local arr = {}
+        for _, e in ipairs(Logs) do
+            table.insert(arr, {
+                type = e.type,
+                name = e.name,
+                full = e.full,
+                args = e.args,
+                time = e.time,
+            })
+        end
+        local ok, json = pcall(function() return hs:JSONEncode(arr) end)
+        if not ok then
+            WindUI:Notify({ Title = "Error", Content = "JSONEncode gagal", Duration = 3 })
+            return
+        end
+
+        -- Coba tulis ke beberapa path (Delta Android simpan di workspace-nya)
+        local paths = {
+            "spy_logs.json",                               -- Delta workspace (relatif)
+            "workspace/spy_logs.json",
+        }
+        local saved = false
+        for _, path in ipairs(paths) do
+            local ok2 = pcall(function() writefile(path, json) end)
+            if ok2 then
+                saved = true
+                WindUI:Notify({
+                    Title   = "Tersimpan!",
+                    Content = path .. " (" .. #arr .. " log)",
+                    Duration = 4,
+                })
+                break
+            end
+        end
+        if not saved then
+            -- Fallback: copy ke clipboard
+            if setclipboard then
+                setclipboard(json)
+                WindUI:Notify({
+                    Title   = "writefile gagal",
+                    Content = "JSON disalin ke clipboard",
+                    Duration = 4,
+                })
+            else
+                WindUI:Notify({ Title = "Error", Content = "writefile & clipboard tidak tersedia", Duration = 3 })
+            end
+        end
+    end,
+})
+
 -- ─── Tab: Blacklist ────────────────────
 local TabBL = Window:Tab({
     Title = "Blacklist",
